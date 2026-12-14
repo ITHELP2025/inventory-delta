@@ -1,0 +1,13 @@
+{
+  "name": "inventory-delta",
+  "version": "1.0.0",
+  "description": "Compare equipment inventories offline by asset tag or serial number.",
+  "private": true,
+  "license": "MIT",
+  "main": "delta.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/standalone.cjs"
+  }
+}

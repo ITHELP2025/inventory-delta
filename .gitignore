@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+Thumbs.db
+# Keep working inventories and reports out of source control.
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.json
+!package.json
+!examples/equipment-may.csv
+!examples/equipment-june.csv

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Inventory Delta — Offline CSV comparison</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23095a50'/%3E%3Cpath d='M6 24 16 6l10 18H6Z' fill='%23a9f5cf'/%3E%3Cpath d='m13 24 6-11 6 11' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.3 1.8c-1 .9-1.8 1-1.8 2.2m0 3h.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h16l-4-4M20 16H4l4 4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 15V3m-5 5 5-5 5 5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="5"/><path d="M13 12h9m-6 0v4m4-4v3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 0v6h6M8 12h8M8 16h8m-5-4v4"/></symbol>
+  </svg>
+  <header><div class="wrap top">
+    <div class="brand">
+      <svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0b534a"/><path fill="#78e3b8" d="M6 26 17 7l5 9-6 10z"/><path fill="white" d="m18.5 26 5-8.6 5 8.6z"/></svg>
+      Inventory Delta
+    </div>
+    <div class="privacy"><svg class="icon"><use href="#i-lock"/></svg> Files stay on this device</div>
+    <button id="help" class="plain"><svg class="icon"><use href="#i-help"/></svg>How it works</button>
+  </div></header>
+  <main class="wrap">
+    <div class="title">
+      <div><div class="title-line"><h1>Compare inventories</h1><span id="sample">Sample data</span></div>
+        <p id="intro">Explore a sample comparison, or choose your own CSV files.</p>
+      </div>
+      <div class="actions">
+        <button id="reset" class="plain" hidden>Clear files</button>
+        <button id="mode" class="primary"><svg class="icon"><use href="#i-upload"/></svg><span>Use my files</span></button>
+      </div>
+    </div>
+    <noscript>Enable JavaScript in this browser to compare files locally.</noscript>
+    <section class="sources" aria-label="Source inventories">
+      <div class="pair">
+        <div class="slot" id="before">
+          <input type="file" id="before-file" accept=".csv,.tsv,.txt" aria-label="Before CSV file" hidden>
+          <button class="pick" aria-label="Choose before file">
+            <span class="file-icon"><svg class="icon"><use href="#i-file"/></svg></span>
+            <span class="meta"><span class="eyebrow">Before</span><strong>Choose earlier file</strong><small>Drop a CSV or TSV here</small></span>
+            <span class="change">Browse</span>
+          </button>
+        </div>
+        <button id="swap" aria-label="Swap before and after inventories" title="Swap inventories"><svg class="icon"><use href="#i-swap"/></svg></button>
+        <div class="slot" id="after">
+          <input type="file" id="after-file" accept=".csv,.tsv,.txt" aria-label="After CSV file" hidden>
+          <button class="pick" aria-label="Choose after file">
+            <span class="file-icon"><svg class="icon"><use href="#i-file"/></svg></span>
+            <span class="meta"><span class="eyebrow">After</span><strong>Choose later file</strong><small>Drop a CSV or TSV here</small></span>
+            <span class="change">Browse</span>
+          </button>
+        </div>
+      </div>
+      <div class="options">
+        <label for="key"><svg class="icon"><use href="#i-key"/></svg>Match by</label>
+        <select id="key" aria-label="Match by" disabled><option>Choose an ID</option></select>
+        <span class="divider"></span>
+        <button id="fields" class="plain" disabled><svg class="icon"><use href="#i-settings"/></svg><span>Compare fields</span></button>
+        <label class="check"><input type="checkbox" id="fold" disabled>Ignore ID case</label>
+      </div>
+    </section>
+    <div id="error" role="alert" hidden></div>
+    <div id="notice" role="status" hidden></div>
+    <section id="empty" hidden>
+      <svg class="icon"><use href="#i-table"/></svg>
+      <h2>Choose two inventories</h2>
+      <p>Use UTF-8 CSV or TSV files with a shared ID column, up to 8 MiB each.</p>
+    </section>
+    <section id="results" aria-label="Comparison results" hidden>
+      <div class="report-head">
+        <h2>Results</h2>
+        <span id="summary" aria-live="polite"></span>
+        <div class="tools">
+          <label class="search"><svg class="icon"><use href="#i-search"/></svg>
+            <input type="search" id="search" placeholder="Search results" aria-label="Search results">
+          </label>
+          <div class="export">
+            <button id="export" aria-expanded="false" aria-controls="formats"><svg class="icon"><use href="#i-download"/></svg>Export<svg class="icon small"><use href="#i-down"/></svg></button>
+            <div id="formats" hidden>
+              <button id="csv"><strong>Filtered CSV</strong><small>All matching rows across pages</small></button>
+              <button id="json"><strong>Full JSON report</strong><small>All results, including unchanged IDs</small></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div id="filters" role="group" aria-label="Filter by change type"></div>
+        <table>
+          <caption class="sr">Equipment changes by ID, with values before and after</caption>
+          <thead><tr><th>Status</th><th id="key-heading">ID</th><th>Field</th><th>Before</th><th>After</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="no-rows" hidden><strong></strong><p></p></div>
+        <div class="pagination"><span id="range" aria-live="polite"></span>
+          <button id="prev" aria-label="Previous page"><svg class="icon"><use href="#i-right"/></svg></button>
+          <button id="next" aria-label="Next page"><svg class="icon"><use href="#i-right"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <footer><span>Inventory Delta</span> · Offline CSV comparison</footer>
+  </main>
+  <dialog id="settings" aria-labelledby="field-title">
+    <form method="dialog">
+      <h2 id="field-title">Choose fields</h2>
+      <p>Uncheck columns that change every time, such as “Last seen”. The ID is always included.</p>
+      <div id="choices"></div>
+      <div class="dialog-buttons"><button value="cancel" type="button" id="cancel">Cancel</button><button id="apply" type="button" class="primary">Apply</button></div>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">How it works</h2>
+    <h3>1. Choose your snapshots</h3><p>Load an earlier and a later export. Use UTF-8 with a header row and commas, tabs or semicolons. The limit per file is 8 MiB, 50,000 records, 128 columns and 600,000 cells.</p>
+    <h3>2. Pick a stable ID</h3><p>Use a shared column such as an asset tag or serial number. We trim ID edges and preserve leading zeros. Headings can be up to 128 characters and IDs up to 256. Other field values are compared exactly after normalizing line endings. Use Fields to exclude columns.</p>
+    <h3>3. Check the exceptions</h3><p>“Review” shows each blank ID and each duplicate group with source line numbers. Those records never count as added or removed. Only columns in both files are compared.</p>
+    <h3>4. Export what you need</h3><p>CSV includes all filtered results, one row per field or exception. Formula-like cells get a leading apostrophe. Import IDs as text in spreadsheets. JSON includes every result with original value strings. Neither format is a backup.</p>
+    <p>Files are processed here in memory. The app makes no network requests and stores no inventories. Treat downloaded reports as private.</p>
+    <div class="dialog-buttons"><button class="primary" id="close-help">Got it</button></div>
+  </dialog>
+  <script id="may" type="text/plain">Asset tag,Equipment,Location,Team,Status
+LT-1042,Laptop,North office,Finance,In use
+MN-2206,Monitor,Studio B,Design,In use
+TB-3031,Tablet,Locker 2,Sales,Available
+PR-4008,Label printer,Shipping,Logistics,In use
+LT-1064,Laptop,Workshop,IT,Repair
+DK-2077,Dock,Hot desk 6,Operations,In use
+MN-2208,Monitor,Studio A,Design,In use
+LT-1080,Laptop,West office,Sales,In use
+TB-3040,Tablet,Reception,Operations,In use
+LT-1092,Laptop,Workshop,IT,Available
+MN-2214,Monitor,Conference room,Operations,In use
+SC-5013,Scanner,Shipping,Logistics,In use</script>
+  <script id="june" type="text/plain">Asset tag,Equipment,Location,Team,Status
+LT-1042,Laptop,West office,Finance,In use
+MN-2206,Monitor,Studio B,Design,In use
+TB-3031,Tablet,Showroom,Sales,In use
+LT-1064,Laptop,Workshop,IT,Available
+DK-2077,Dock,Hot desk 6,Operations,In use
+MN-2208,Monitor,Studio A,Design,In use
+LT-1080,Laptop,West office,Sales,In use
+TB-3040,Tablet,Reception,Operations,In use
+LT-1092,Laptop,Workshop,IT,Available
+MN-2214,Monitor,Conference room,Operations,In use
+SC-5013,Scanner,Shipping,Logistics,In use
+SC-5013,Scanner,Receiving,Logistics,In use
+LT-1105,Laptop,North office,Finance,In use
+MN-2227,Monitor,Studio B,Design,In use</script>
+  <script src="delta.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
